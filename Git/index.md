@@ -42,6 +42,7 @@ Manual that you will never read: https://git-scm.com/book/en/
         - [Deleting commits via rebase](#deleting-commits-via-rebase)
 - [Branches](#branches)
     - [List branches](#list-branches)
+        - [Just the current branch](#just-the-current-branch)
     - [Switch to some branch](#switch-to-some-branch)
     - [Delete a branch](#delete-a-branch)
     - [Delete all branches](#delete-all-branches)
@@ -759,14 +760,43 @@ On some Git hostings you might need to unprotect the branch first before force-p
 
 Local:
 
-```
+``` sh
 $ git branch
 ```
 
 Remote:
 
-```
+``` sh
 $ git branch -r
+```
+
+##### Just the current branch
+
+``` sh
+$ git rev-parse --abbrev-ref HEAD
+```
+
+or:
+
+``` sh
+$ git branch --show-current
+```
+
+In Bash, exit if current branch is not what you want:
+
+``` sh
+$ micro ./some.sh
+```
+``` sh
+branchYouWant='master'
+[[ "$(git branch --show-current)" == "$branchYouWant" ]] || { echo "Not on $branchYouWant branch" >&2; exit 1; }
+```
+``` sh
+$ chmod +x ./some.sh 
+$ ./some.sh 
+Not on master branch
+$ echo $?
+1
 ```
 
 #### Switch to some branch
