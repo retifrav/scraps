@@ -36,7 +36,10 @@ Various uncategorized things that are not specific to a particular platform and 
     - [Remove privacy-related tags but preserve HDR-related tags](#remove-privacy-related-tags-but-preserve-hdr-related-tags)
     - [List pictures that have GPS data in their EXIF](#list-pictures-that-have-gps-data-in-their-exif)
 - [jq](#jq)
-    - [Modify vcpkg manifest to add versions overrides](#modify-vcpkg-manifest-to-add-versions-overrides)
+    - [Modify vcpkg manifest](#modify-vcpkg-manifest)
+        - [Add versions overrides](#add-versions-overrides)
+        - [Replace dependencies](#replace-dependencies)
+        - [Replace baseline](#replace-baseline)
 - [Get CIDR from IP range](#get-cidr-from-ip-range)
 
 <!-- /MarkdownTOC -->
@@ -712,7 +715,9 @@ fi
 
 ### jq
 
-#### Modify vcpkg manifest to add versions overrides
+#### Modify vcpkg manifest
+
+##### Add versions overrides
 
 ``` sh
 $ cat ./vcpkg.json 
@@ -726,7 +731,8 @@ $ cat ./vcpkg.json
     ]
 }
 
-$ jq --indent 4 '.overrides += [{"name": "zlib", "version": "1.3.1"}]' ./vcpkg.json > ./tmp.json \
+$ jq --indent 4 '.overrides += [{"name": "zlib", "version": "1.3.1"}]' \
+    ./vcpkg.json > ./tmp.json \
     && mv ./tmp.json ./vcpkg.json
 
 $ cat ./vcpkg.json 
@@ -747,6 +753,61 @@ $ cat ./vcpkg.json
 ```
 
 It screws up the formatting, but that's okay, since this is just for some one-off temporary build.
+
+##### Replace dependencies
+
+``` sh
+$ cat ./vcpkg.json
+{
+    "dependencies":
+    [
+        "zstd"
+    ]
+}
+
+$ jq --indent 4 '.dependencies = ["brotli","zlib"]' \
+    ./vcpkg.json > ./tmp.json \
+    && mv ./tmp.json ./vcpkg.json
+
+$ cat ./vcpkg.json 
+{
+    "dependencies": [
+        "brotli",
+        "zlib"
+    ]
+}
+```
+
+##### Replace baseline
+
+``` sh
+$ cat ./vcpkg-configuration.json 
+{
+    "default-registry":
+    {
+        "kind": "git",
+        "repository": "git@github.com:retifrav/vcpkg-registry.git",
+        "baseline": "b665e80869553166885b74885b6c99840f6c018b"
+    },
+    "registries": []
+}
+
+$ jq --indent 4 \
+    --arg baseline "$(git -C ~/code/cpp/vcpkg-registry rev-parse HEAD)" \
+    '."default-registry".baseline = $baseline' \
+    ./vcpkg-configuration.json > ./tmp.json \
+    && mv ./tmp.json ./vcpkg-configuration.json
+
+$ cat ./vcpkg-configuration.json 
+{
+    "default-registry": {
+        "kind": "git",
+        "repository": "git@github.com:retifrav/vcpkg-registry.git",
+        "baseline": "e28d8b8b64e3da7ef91ec17121a155e19048f737"
+    },
+    "registries": []
+}
+```
 
 ### Get CIDR from IP range
 
