@@ -506,6 +506,14 @@ Either of these should work.
 
 ![](./windows-11-full-context-menu.png)
 
+If that doesn't work (*looks like Microsoft broke it in KB5132061*), that instead(?) seems to be working still (*works from regular cmd, no need for Administrator*), even though the key is the same, so it could also be that you messed up adding the key via GUI:
+
+``` cmd
+> reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
+```
+
+and then restart `explorer.exe` process.
+
 #### Show all tray icons
 
 <https://superuser.com/questions/1680130/windows-11-taskbar-corner-overflow-show-all-tray-icons>
