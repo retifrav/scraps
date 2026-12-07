@@ -820,7 +820,7 @@ $ sudo chown -R 1234:vasya /data/claude
 Creating and running a container:
 
 ``` sh
-$ docker run --init -it --rm \
+$ sudo docker run --init -it --rm \
     --name claude \
     -v "/data/claude/home:/home/claude" \
     -v "$(pwd):/workspace" \
@@ -830,6 +830,12 @@ $ docker run --init -it --rm \
 With native installer, because of the crutches to move it out of `~/.local/`, it will be spamming warnings, but it seems to work fine otherwise.
 
 But actually this is not a very good set-up for Linux hosts, because `1234:1234` user won't be able to write files in paths mapped/mounted to container's `/workspace`, so you might need to build the image with `--build-arg UID="$(id -u)" --build-arg GID="$(id -g)`.
+
+If you need to install some more packages without interrupting Claude session, then in a separate terminal:
+
+``` sh
+$ sudo docker exec -u root claude sh -c 'apt-get update && apt-get install -y --no-install-recommends libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libwayland-dev mesa-vulkan-drivers vulkan-validationlayers'
+```
 
 ### Passing GPU
 
