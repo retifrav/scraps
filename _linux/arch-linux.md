@@ -276,7 +276,16 @@ and also disable VSync in picom's `~/.config/picom.conf`:
 vsync = false;
 ```
 
-or maybe just kill picom and never run it again. So far `ForceFullCompositionPipeline` is the only option that defeated screen tearing in my case.
+or maybe just kill picom and never run it again. So far `ForceFullCompositionPipeline` is the only option that defeated screen tearing in my case. If you are going to stick to `ForceFullCompositionPipeline`, then do remember to:
+
+- not enable VSync anywhere;
+- use in-game FPS limiter/cap, if available (*and set it to your display refresh rate in Hz*);
+    + if game has no FPS limiter in its settings, then you can set that limit with MangoHud:
+        - either `MANGOHUD_CONFIG=fps_limit=60 mangohud %command%`;
+        - or `fps_limit=60` in `~/.config/MangoHud/MangoHud.conf`;
+- prefer borderless windows (*windowed fullscreen*), not fullscreen, because `ForceFullCompositionPipeline` cancels the usual advantage of exclusive fullscreen (*exclusive mode is normally preferred for lower latency via direct scanout, but `ForceFullCompositionPipeline` forces every frame through the driver's composition pipeline regardless*);
+    + also on X11 the Proton/Wine games are windowed anyway, so setting fullscreen in game settings amounts to nothing(?);
+    + but you might have to switch to fullscreen anyway, if a game has issues in other modes or/and fails to grab the mouse properly.
 
 But what you don't know is that even though tearing/flickering is now gone, the GPU utilization will be about 30% even when idle, because with the pipeline forced the driver pushes each display's full frame through an extra compositing pass on every refresh, whether or not anything on screen changed, so there's a constant load even if you only have CLI terminals windows on your screens. You can confirm this by starting watching the wattage:
 
@@ -404,7 +413,7 @@ gamescope -W 3840 -H 2160 -r 60 --force-grab-cursor -f -- %command%
 
 The `-r 60` is a frame limiter, so don't set it higher than the value supported by your display (*mine is 60 Hz, so I set `-r 60`*). And in game settings you should then either set maximum FPS to the same value or enable VSync (*if the game supports setting maximum FPS, then don't enable VSync too*). And maybe add `--adaptive-sync` if your display has VRR.
 
-You can also install MangoHud:
+You can also install MangoHud and use it with gamescope as a parameter:
 
 ``` sh
 $ sudo pacman -S mangohud
