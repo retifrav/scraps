@@ -944,6 +944,19 @@ $ lp /usr/share/cups/data/testprint
 
 ### DaVinci Resolve
 
+Official instructions:
+
+``` sh
+$ cd ~/Downloads/
+$ unzip ./DaVinci_Resolve_21.2.2_Linux.zip
+$ chmod +x ./DaVinci_Resolve_21.2.2_Linux.run
+$ sudo ./DaVinci_Resolve_21.2.2_Linux.run -i
+```
+
+It will install the application and will create the `.desktop` things.
+
+Then if it fail to launch:
+
 ``` sh
 $ /opt/resolve/bin/resolve 
 /opt/resolve/bin/resolve: symbol lookup error: /usr/lib/libpango-1.0.so.0: undefined symbol: g_once_init_leave_pointer
@@ -957,7 +970,19 @@ $ mkdir ./BlackmagicRawAPI
 $ mv ../libs/libBlackmagicRawAPI.so ./BlackmagicRawAPI/
 ```
 
-But that's all pointless, as free version (*the one that is not Studio*) doesn't not support importing almost any videos.
+But that's all pointless, as the free version (*the one that is not Studio*) doesn't not support importing almost any videos. To uninstall it, run the installer again (*without `-i` this time*):
+
+``` sh
+$ sudo ./DaVinci_Resolve_21.2.2_Linux.run
+```
+
+Although you can try converting original video to something that it does support:
+
+``` sh
+$ ffmpeg -i input.mp4 -c:v dnxhd -profile:v dnxhr_hq -pix_fmt yuv422p -c:a pcm_s16le output.mov
+```
+
+but then you'll also need to render the output to DNxHR or ProRes with PCM audio and use FFmpeg to make the final H.264/AAC file.
 
 ### VS Code
 
