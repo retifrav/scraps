@@ -10,13 +10,14 @@ Manual that you will never read: https://git-scm.com/book/en/
     - [Shallow clone](#shallow-clone)
     - [Single branch](#single-branch)
 - [Mirroring](#mirroring)
-- [Commits](#commits)
-    - [Status](#status)
-    - [Tracking/staging](#trackingstaging)
-        - [Stage certain operation](#stage-certain-operation)
-        - [Tracking executables](#tracking-executables)
-    - [Committing](#committing)
-    - [Safeguarding with hooks](#safeguarding-with-hooks)
+- [Status](#status)
+- [Tracking/staging](#trackingstaging)
+    - [Stage certain operation](#stage-certain-operation)
+    - [Tracking executables](#tracking-executables)
+- [Committing](#committing)
+    - [Commit with a message](#commit-with-a-message)
+    - [Commit several patches with messages from files](#commit-several-patches-with-messages-from-files)
+- [Hooks](#hooks)
 - [History](#history)
     - [Log](#log)
     - [History of a particular file](#history-of-a-particular-file)
@@ -248,9 +249,7 @@ $ cd ./project.git
 $ git push --mirror git@ANOTHER.GIT.HOST:some/project.git
 ```
 
-### Commits
-
-#### Status
+### Status
 
 Status of the current repository. Shows untracked files, uncommitted changes, current branch and commit, etc:
 
@@ -259,7 +258,7 @@ git status
 git status -s # short version
 ```
 
-#### Tracking/staging
+### Tracking/staging
 
 If some files are not tracked - your commits will not include them. Start to track all the files (excluding those listed in `.gitignore`):
 
@@ -286,7 +285,7 @@ $ git rm --cached some.cpp
 $ git rm -r --cached some/folder
 ```
 
-##### Stage certain operation
+#### Stage certain operation
 
 For example, only deletions (`--deleted`) or modifications (`--modified`).
 
@@ -302,7 +301,7 @@ Only in some folder:
 $ git ls-files --deleted -- some/folder | xargs git add
 ```
 
-##### Tracking executables
+#### Tracking executables
 
 Git doesn't care about file permissions, but it does preserve the executable attribute. So if you need to track/stage an executable:
 
@@ -325,7 +324,9 @@ $ git ls-tree HEAD ./some.sh
 100755 blob a747adbcc8ce9062ea8f3bf6d41c2829f7e7c2da    some.sh
 ```
 
-#### Committing
+### Committing
+
+#### Commit with a message
 
 Commit changes with the commit message passed after `-m` option:
 
@@ -340,7 +341,27 @@ git push # pushes your commits from `master` branch to the default remote reposi
 git push SomeRepo someBranch # pushes commits from `someBranch` to `SomeRepo` remote repository
 ```
 
-#### Safeguarding with hooks
+#### Commit several patches with messages from files
+
+``` sh
+$ ls -L1 ./_tmp/
+0001-implot.patch
+0001-implot.txt
+0002-imgui-color-text-edit.patch
+0002-imgui-color-text-edit.txt
+0003-dear-imgui.patch
+0003-dear-imgui.txt
+0004-normalized-installation.patch
+0004-normalized-installation.txt
+0005-cve-batch.patch
+0005-cve-batch.txt
+
+$ for n in 0001-implot 0002-imgui-color-text-edit 0003-dear-imgui 0004-normalized-installation 0005-cve-batch; do
+    git apply --cached _tmp/$n.patch && git commit -F _tmp/$n.txt || break
+done
+```
+
+### Hooks
 
 For instance, if you don't want to commit something that has your day-job company's name into your personal repository, you can safeguard your commits with `pre-commit` hook:
 
